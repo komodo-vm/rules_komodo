@@ -1,0 +1,13 @@
+/bazel-*
+/.bazelrc.local
+/.env
+/.env.*
+/.netrc
+/credentials/
+*.license
+__pycache__/
+*.pyc
+
+# Internal coordination material must not enter the public rules repository.
+/CLOUD_LICENSED_DOWNLOADS_BRIEFING.md
+/CLOUD_AGENT_HANDOFF.md

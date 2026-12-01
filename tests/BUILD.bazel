@@ -1,0 +1,3 @@
+load(":jvm_test.bzl", "jvm_test_suite")
+
+jvm_test_suite(name = "jvm")

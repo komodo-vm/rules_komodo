@@ -1,0 +1,14 @@
+module(
+    name = "rules_komodo",
+    version = "0.1.0",
+    bazel_compatibility = [">=8.0.0"],
+)
+
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_java", version = "9.9.0")
+
+# Synthetic toolchain for this ruleset's tests; never registered by consumers.
+register_toolchains(
+    "//tests:jvm_toolchain",
+    dev_dependency = True,
+)

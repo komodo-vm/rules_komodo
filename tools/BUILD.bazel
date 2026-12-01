@@ -1,0 +1,4 @@
+exports_files(
+    ["komodo-credential-helper"],
+    visibility = ["//visibility:public"],
+)

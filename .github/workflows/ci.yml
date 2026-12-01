@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bazel: ["8.9.0", "9.3.2"]
+    env:
+      USE_BAZEL_VERSION: ${{ matrix.bazel }}
+      RULES_KOMODO_TEST_CACHE: ${{ runner.temp }}/rules-komodo-cache
+      GOCACHE: ${{ runner.temp }}/go-build
+      GOMODCACHE: ${{ runner.temp }}/go-mod
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: bazelbuild/setup-bazelisk@6ecf4fd8b7d1f9721785f1dd656a689acf9add47 # v3
+      - name: Install buildifier
+        run: |
+          export GOBIN="$RUNNER_TEMP/rules-komodo-tools"
+          go install github.com/bazelbuild/buildtools/buildifier@b1e23f1025b8556cc75eebb28ff7f40b8930d353 # v8.2.1
+          echo "$GOBIN" >> "$GITHUB_PATH"
+      - name: Check
+        run: tools/check.sh
