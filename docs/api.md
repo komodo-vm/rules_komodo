@@ -84,3 +84,11 @@ and execution-platform constraints. It returns `KomodoToolchainInfo` and
 `ToolchainInfo` exposing `executable`, `compiler`, `files`, and `version`.
 `ToolchainInfo.komodo` contains the typed provider. Custom rules should include
 the complete `files` depset in their action tools.
+
+## Source tools and native tests
+
+Load `komodo_sources`, `KomodoSourceInfo`, and `komodo_test` from
+`@rules_komodo//komodo:defs.bzl`. The formatting, checking, and lint aspects are
+exported by `@rules_komodo//komodo:aspects.bzl`. See
+[source tools and native tests](quality-tools.md) for attributes, output groups,
+source traversal, and current CLI limitations.

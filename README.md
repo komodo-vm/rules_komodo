@@ -4,13 +4,15 @@ Bazel rules for pinned Komodo binary distributions. Requires Bazel 8 or 9 and
 Bzlmod. Distribution URLs, checksums, and access credentials are supplied
 separately. This repository contains neither Komodo binaries nor credentials.
 
-The initial API provides:
+The API provides:
 
 - Checksummed downloads, lazy execution-platform toolchain selection, and complete
   distribution inputs for sandboxed or remote actions.
 - `komodo_action` for commands with declared inputs and outputs.
 - `komodo_jvm_library` for JVM libraries that compose with `rules_elide` and
   `rules_graalvm` through standard Java providers.
+- Source formatting, checking, and lint aspects, plus `komodo_test` with native
+  execution and JUnit reports. See [source tools and tests](docs/quality-tools.md).
 
 ## Install
 
@@ -103,6 +105,7 @@ caching, and CI credential provisioning.
 python3 tests/integration_test.py
 python3 tests/auth_test.py
 python3 tests/credential_helper_test.py
+python3 tests/quality_test.py
 ```
 
 Tests use synthetic distributions and temporary consumers; no private download

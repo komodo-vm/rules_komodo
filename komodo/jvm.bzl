@@ -2,6 +2,7 @@
 
 load("@rules_java//java/common:java_common.bzl", "java_common")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
+load(":providers.bzl", "KomodoSourceInfo")
 
 _TOOLCHAIN = "//komodo:toolchain_type"
 
@@ -45,6 +46,15 @@ def _komodo_jvm_library_impl(ctx):
     )
     return [
         info,
+        KomodoSourceInfo(
+            srcs = depset(ctx.files.srcs),
+            transitive_srcs = depset(ctx.files.srcs, transitive = [dep[KomodoSourceInfo].transitive_srcs for dep in ctx.attr.deps if KomodoSourceInfo in dep]),
+            java_runtime = java_runtime,
+            format_style = "google",
+            lint_rules = [],
+            include_generated = False,
+            classpath = depset(transitive = [target[JavaInfo].transitive_compile_time_jars for target in ctx.attr.deps]),
+        ),
         DefaultInfo(
             files = depset([output]),
             runfiles = ctx.runfiles(files = info.transitive_runtime_jars.to_list()),

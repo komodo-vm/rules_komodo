@@ -1,3 +1,20 @@
+load("@rules_python//python:defs.bzl", "py_binary")
+
 package(default_visibility = ["//komodo:__subpackages__"])
 
 exports_files(glob(["*.bzl"]))
+
+py_binary(
+    name = "quality_driver",
+    srcs = ["quality_driver.py"],
+    legacy_create_init = False,
+    python_version = "PY3",
+)
+
+py_binary(
+    name = "test_driver",
+    srcs = ["test_driver.py"],
+    legacy_create_init = False,
+    python_version = "PY3",
+    deps = ["@rules_python//python/runfiles"],
+)

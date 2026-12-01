@@ -6,6 +6,7 @@ buildifier -mode=check -lint=warn -r .
 python3 tests/integration_test.py
 python3 tests/auth_test.py
 python3 tests/credential_helper_test.py
+python3 tests/quality_test.py
 
 bazel_bin="${BAZEL:-bazelisk}"
 if [[ -n "${RULES_KOMODO_TEST_CACHE:-}" ]]; then
