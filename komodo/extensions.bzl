@@ -2,6 +2,36 @@
 
 load(":repositories.bzl", "DISTRIBUTION_ATTRS", "komodo_repository", "komodo_toolchain_repository", "validate_distribution")
 
+_ARCHIVE_PLATFORMS = {
+    "linux_x86_64": "linux-amd64",
+    "linux_aarch64": "linux-arm64",
+    "macos_x86_64": "macos-amd64",
+    "macos_aarch64": "macos-arm64",
+}
+
+def _release_toolchains(release):
+    if not release.sha256:
+        fail("release.sha256 must pin at least one platform")
+    if any([platform not in release.sha256 for platform in release.urls]):
+        fail("every release URL override must have a matching SHA-256 pin")
+    result = []
+    for platform, digest in release.sha256.items():
+        if platform not in _ARCHIVE_PLATFORMS:
+            fail("unsupported release platform: " + platform)
+        result.append(struct(
+            name = release.name + "_" + platform,
+            platform = platform,
+            version = release.version,
+            sha256 = digest,
+            urls = [release.urls.get(platform, "https://api.elide.cloud/v1/bundles/files/komodo/{}/{}".format(release.version, platform))],
+            archive_type = "tar.gz",
+            strip_prefix = release.strip_prefix.format(version = release.version, platform = platform, archive_platform = _ARCHIVE_PLATFORMS[platform]),
+            executable = release.executable,
+            compiler = release.compiler,
+            auth_patterns = release.auth_patterns,
+        ))
+    return result
+
 def _komodo_impl(ctx):
     names = {}
     for mod in ctx.modules:
@@ -9,7 +39,10 @@ def _komodo_impl(ctx):
         # Dependencies cannot silently override that policy or trigger downloads.
         if not mod.is_root:
             continue
-        for toolchain in mod.tags.toolchain:
+        toolchains = list(mod.tags.toolchain)
+        for release in mod.tags.release:
+            toolchains.extend(_release_toolchains(release))
+        for toolchain in toolchains:
             validate_distribution(toolchain)
             if not toolchain.name:
                 fail("toolchain name must be nonempty")
@@ -34,6 +67,19 @@ def _komodo_impl(ctx):
 komodo = module_extension(
     implementation = _komodo_impl,
     tag_classes = {
+        "release": tag_class(
+            attrs = {
+                "name": attr.string(default = "komodo", doc = "Prefix for <name>_<platform> repositories."),
+                "version": attr.string(mandatory = True, doc = "Release version supplied by the distributor."),
+                "sha256": attr.string_dict(mandatory = True, doc = "Platform to SHA-256 pins; only pinned platforms are declared."),
+                "urls": attr.string_dict(doc = "Optional platform to URL overrides, including file:/// archives."),
+                "strip_prefix": attr.string(default = "komodo-{version}-{archive_platform}", doc = "Archive root template; may be empty."),
+                "executable": attr.string(default = "komodo"),
+                "compiler": attr.string(default = "komodoc"),
+                "auth_patterns": attr.string_dict(doc = "Authorization templates, never credentials."),
+            },
+            doc = "Declares a release with explicit per-platform hashes and optional URL overrides.",
+        ),
         "toolchain": tag_class(
             attrs = dict(DISTRIBUTION_ATTRS, **{
                 "name": attr.string(mandatory = True, doc = "Repository name to import with use_repo and register as @name//:toolchain."),

@@ -1,0 +1,15 @@
+module(name = "hello_sample")
+
+bazel_dep(name = "rules_komodo", version = "0.1.0")
+local_path_override(
+    module_name = "rules_komodo",
+    path = "../..",
+)
+
+bazel_dep(name = "rules_java", version = "9.9.0")
+
+# Private release metadata is supplied by the user, never committed.
+include("//:release.local.MODULE.bazel")
+
+java = use_extension("@rules_java//java:extensions.bzl", "toolchains")
+use_repo(java, "local_jdk")

@@ -317,6 +317,20 @@ class IntegrationTest(unittest.TestCase):
         output = self.bazel_command("build", "//:copy", success=False)
         self.assertIn("distribution contains a dangling symlink", output)
 
+    def test_release_tag_with_local_archive_override(self):
+        module = self.workspace / "MODULE.bazel"
+        prefix = module.read_text().split("komodo.toolchain(")[0]
+        name = "sample_" + self.host_platform
+        module.write_text(prefix + "komodo.release(\n" +
+            '    name = "sample", version = "0.0.0-test",\n' +
+            f"    sha256 = {json.dumps({self.host_platform: self.archive_sha256})},\n" +
+            f"    urls = {json.dumps({self.host_platform: self.archive.as_uri()})},\n" +
+            '    strip_prefix = "fixture", executable = "bin/komodo", compiler = "bin/komodo",\n)\n' +
+            f'use_repo(komodo, "{name}")\nregister_toolchains("@{name}//:toolchain")\n')
+        self.write_action(extra_args=["--sidecar"])
+        self.bazel_command("build", "//:copy", "--spawn_strategy=sandboxed")
+        self.assertEqual((self.workspace / "bazel-bin/copied output.txt").read_text(), "fixture output\n")
+
     def test_checksum_mismatch_fails(self):
         self.write_module(sha256="0" * 64)
         output = self.bazel_command("build", "//:copy", success=False)

@@ -14,6 +14,11 @@ The initial API provides:
 
 ## Install
 
+The [hello sample](examples/hello/README.md) is a runnable consumer with release
+metadata supplied separately. Its `komodo.release` declaration takes a version,
+per-platform SHA-256 pins, and optional URL overrides for local archives or
+alternate endpoints. The lower-level setup below supports custom packaging.
+
 Until this ruleset has a published release, use a local checkout:
 
 ```sh
@@ -40,7 +45,7 @@ register_toolchains("@komodo_linux//:toolchain")
 ```
 
 Replace the illustrative metadata with values provided for your distribution.
-No default version or download endpoint is built in. Configure one tag per
+No default version or checksum is built in. Configure one lower-level tag per
 execution platform and register each toolchain. The extension understands
 `linux_x86_64`, `linux_aarch64`, `macos_x86_64`, and `macos_aarch64`; this is not a
 promise that distributions exist for every platform. Toolchain selection follows

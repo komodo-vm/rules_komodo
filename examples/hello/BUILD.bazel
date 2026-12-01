@@ -1,0 +1,20 @@
+load("@rules_java//java:defs.bzl", "java_binary", "java_import")
+load("@rules_komodo//komodo:jvm.bzl", "komodo_jvm_library")
+
+java_import(
+    name = "stdlib",
+    jars = ["@sample_linux_x86_64_artifact//:distribution/lib/kotlin-stdlib.jar"],
+)
+
+komodo_jvm_library(
+    name = "hello",
+    srcs = ["Hello.kt"],
+    java_runtime = "@local_jdk//:jdk",
+    stdlib = ":stdlib",
+)
+
+java_binary(
+    name = "run",
+    main_class = "HelloKt",
+    runtime_deps = [":hello"],
+)

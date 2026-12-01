@@ -2,6 +2,19 @@
 
 ## Downloads
 
+For conventional release archives, use `komodo.release(name, version, sha256,
+urls = {})`. `sha256` maps execution platforms to their archive digests; `urls`
+optionally overrides individual platforms with HTTPS or absolute file URLs.
+Only pinned platforms are declared. Repositories are named `<name>_<platform>`
+and `<name>_<platform>_artifact`, with the same lazy toolchain selection as below.
+The default endpoint is the Cloud artifact GET API and requires the configured
+credential helper. No version or checksum is supplied by the rules.
+
+Optional `strip_prefix` is a template accepting `{version}`, `{platform}`, and
+`{archive_platform}`; its default is `komodo-{version}-{archive_platform}`.
+`executable`, `compiler`, and `auth_patterns` can also be overridden. Use the
+lower-level `toolchain` tag for raw binaries, mirrors, or other archive formats.
+
 Load extension `komodo` from `@rules_komodo//komodo:extensions.bzl`. Its
 `toolchain` tag takes:
 
