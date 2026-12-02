@@ -8,7 +8,11 @@ The API provides:
 
 - Checksummed downloads, lazy execution-platform toolchain selection, and complete
   distribution inputs for sandboxed or remote actions.
-- `komodo_action` for commands with declared inputs and outputs.
+- Kotlin-compatible library, binary, JVM test, import, option and plugin APIs.
+  A Komodo compiler adapter also works with unchanged `rules_kotlin` BUILD files.
+  See [Kotlin compatibility](docs/kotlin-compatibility.md) for explicit fallback
+  policy and native capabilities.
+- `komodo_action` for custom commands with declared inputs and outputs.
 - `komodo_jvm_library` for JVM libraries that compose with `rules_elide` and
   `rules_graalvm` through standard Java providers.
 - Source formatting, checking, and lint aspects, plus `komodo_test` with native
@@ -75,6 +79,12 @@ or short-lived tokens can be supplied by a credential helper. See
 [authentication](docs/authentication.md) for setup and CI guidance.
 
 ## Build rules
+
+For ordinary JVM targets, use `komodo_jvm_library`, `komodo_jvm_binary`,
+`komodo_jvm_test`, and `komodo_jvm_import` from `komodo:defs.bzl`, or the compatible
+`kt_jvm_*` names from `kotlin:jvm.bzl`. See the
+[Kotlin sample](examples/kotlin/README.md) for toolchain registration and usage.
+The lower-level action rule is available for custom commands:
 
 ```starlark
 load("@rules_komodo//komodo:defs.bzl", "komodo_action")

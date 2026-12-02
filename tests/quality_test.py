@@ -91,6 +91,25 @@ komodo_test(name="failed_suite", srcs=["Bad.kt"])
         h.bazel_command('build', '//:plain', '--aspects=@rules_komodo//komodo:aspects.bzl%komodo_fmt_aspect', '--output_groups=komodo_fmt')
         self.assertTrue((h.workspace/'bazel-bin/plain.komodo-fmt.json').exists())
 
+    def test_aspects_follow_associate_sources(self):
+        h = self.harness
+        (h.workspace/'associated.bzl').write_text("""
+def _impl(ctx):
+    return [DefaultInfo(files=depset(ctx.files.srcs))]
+associated = rule(implementation=_impl, attrs={
+    "srcs": attr.label_list(allow_files=True),
+    "associates": attr.label_list(),
+})
+""")
+        build = h.workspace/'BUILD.bazel'
+        build.write_text('load(":associated.bzl", "associated")\n' + build.read_text() +
+                         '\nassociated(name="friend", srcs=["Two.kt"], associates=[":one"])\n')
+        (h.workspace/'One.kt').write_text('// FAIL\n')
+        output = h.bazel_command('build', '//:friend',
+            '--aspects=@rules_komodo//komodo:aspects.bzl%komodo_check_aspect',
+            '--output_groups=komodo_check', success=False)
+        self.assertIn('fixture rejected source', output)
+
     def test_manifest_only_runfiles(self):
         self.harness.bazel_command('test', '//:suite', '--enable_runfiles=no', '--test_output=errors')
 

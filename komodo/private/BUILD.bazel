@@ -18,3 +18,12 @@ py_binary(
     python_version = "PY3",
     deps = ["@rules_python//python/runfiles"],
 )
+
+py_binary(
+    name = "kotlin_builder",
+    srcs = ["kotlin_builder.py"],
+    legacy_create_init = False,
+    main = "kotlin_builder.py",
+    visibility = ["//kotlin:__pkg__"],
+    deps = ["@rules_python//python/runfiles"],
+)

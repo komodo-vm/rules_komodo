@@ -19,7 +19,7 @@ def _collect(target, ctx):
     srcs = [f for dep in raw for f in dep[DefaultInfo].files.to_list() if f.extension == "kt"] if type(raw) == "list" else []
     transitive = []
     jars = []
-    for name in ["deps", "exports"]:
+    for name in ["deps", "exports", "associates"]:
         for dep in getattr(ctx.rule.attr, name, []):
             info = dep[_CollectedSourcesInfo].info if _CollectedSourcesInfo in dep else None
             if info:
@@ -38,11 +38,11 @@ def _collect(target, ctx):
     ) if srcs or transitive or jars else None
     return [_CollectedSourcesInfo(info = info)]
 
-_source_adapter = aspect(implementation = _collect, attr_aspects = ["deps", "exports"], provides = [_CollectedSourcesInfo])
+_source_adapter = aspect(implementation = _collect, attr_aspects = ["deps", "exports", "associates"], provides = [_CollectedSourcesInfo])
 
 def _run(target, ctx, mode, info_type):
     transitive = []
-    for name in ["deps", "exports"]:
+    for name in ["deps", "exports", "associates"]:
         for dep in getattr(ctx.rule.attr, name, []) if ctx.rule else []:
             if info_type in dep:
                 transitive.append(dep[info_type].reports)
@@ -100,6 +100,6 @@ _ATTRS = {
     "_java_runtime": attr.label(default = "@rules_java//toolchains:current_java_runtime", cfg = "exec"),
 }
 
-komodo_fmt_aspect = aspect(implementation = _fmt, attr_aspects = ["deps", "exports"], attrs = _ATTRS, toolchains = [_TOOLCHAIN], requires = [_source_adapter])
-komodo_check_aspect = aspect(implementation = _check, attr_aspects = ["deps", "exports"], attrs = _ATTRS, toolchains = [_TOOLCHAIN], requires = [_source_adapter])
-komodo_lint_aspect = aspect(implementation = _lint, attr_aspects = ["deps", "exports"], attrs = _ATTRS, toolchains = [_TOOLCHAIN], requires = [_source_adapter])
+komodo_fmt_aspect = aspect(implementation = _fmt, attr_aspects = ["deps", "exports", "associates"], attrs = _ATTRS, toolchains = [_TOOLCHAIN], requires = [_source_adapter])
+komodo_check_aspect = aspect(implementation = _check, attr_aspects = ["deps", "exports", "associates"], attrs = _ATTRS, toolchains = [_TOOLCHAIN], requires = [_source_adapter])
+komodo_lint_aspect = aspect(implementation = _lint, attr_aspects = ["deps", "exports", "associates"], attrs = _ATTRS, toolchains = [_TOOLCHAIN], requires = [_source_adapter])

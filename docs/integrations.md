@@ -1,5 +1,11 @@
 # Java integrations
 
+The preferred high-level API follows `rules_kotlin`: library, binary, JVM test,
+and import rules use its standard attributes and providers. See
+[Kotlin compatibility](kotlin-compatibility.md) for setup. The explicit
+JDK/stdlib compilation API described below remains supported as
+`komodo_jvm_compile` and through legacy `komodo_jvm_library` calls with `stdlib`.
+
 `komodo_jvm_library` uses standard `JavaInfo` and `JavaRuntimeInfo` contracts.
 There is no required dependency on either `rules_elide` or `rules_graalvm`, and
 no duplicate installation of their toolchains. Add and configure those rulesets

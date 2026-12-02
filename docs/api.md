@@ -1,5 +1,13 @@
 # API
 
+## Kotlin-compatible JVM rules
+
+The primary JVM API provides `komodo_jvm_library`, `komodo_jvm_binary`,
+`komodo_jvm_test`, and `komodo_jvm_import` through `komodo:defs.bzl`. The
+`kotlin:jvm.bzl` facade exports the upstream `kt_jvm_*` names. Both use standard
+Kotlin rule attributes and providers. See [Kotlin compatibility](kotlin-compatibility.md)
+for the compiler adapter, registration, fallback policy, and tested scope.
+
 ## Downloads
 
 For conventional release archives, use `komodo.release(name, version, sha256,
@@ -62,9 +70,11 @@ The rule returns `DefaultInfo` containing its outputs. All distribution files
 are action tools. The rule uses the execution toolchain selected for
 `@rules_komodo//komodo:toolchain_type`.
 
-## komodo_jvm_library
+## komodo_jvm_compile (explicit JDK and stdlib)
 
-Load from `@rules_komodo//komodo:jvm.bzl`. Kotlin-only `srcs`, an explicit
+Legacy `komodo_jvm_library` calls with `stdlib` use this implementation.
+
+Load from `@rules_komodo//komodo:defs.bzl`. Kotlin-only `srcs`, an explicit
 `java_runtime` carrying `JavaRuntimeInfo`, and a matching `stdlib` carrying
 `JavaInfo` are required. `deps` supplies compile and runtime dependencies;
 `runtime_deps` supplies runtime-only dependencies. Both accept `JavaInfo`.

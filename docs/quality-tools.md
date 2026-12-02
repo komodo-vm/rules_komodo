@@ -17,7 +17,7 @@ bazel build //path:target \
   --output_groups=komodo_lint
 ```
 
-The aspects traverse `deps` and `exports` and schedule one invocation per source
+The aspects traverse `deps`, `exports`, and Kotlin `associates` and schedule one invocation per source
 owner. They use `KomodoSourceInfo` from this ruleset, or adapt ordinary `srcs`
 labels containing Kotlin files, including compatible rules_elide targets.
 They do not infer sources from output jars. Targets without Kotlin sources

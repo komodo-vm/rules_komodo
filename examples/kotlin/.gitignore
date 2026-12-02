@@ -1,0 +1,6 @@
+/release.local.MODULE.bazel
+/MODULE.bazel.lock
+/.bazelrc.local
+/bazel-*
+
+native.local/

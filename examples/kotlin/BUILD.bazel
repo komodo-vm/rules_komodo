@@ -1,0 +1,44 @@
+load("@rules_java//java:defs.bzl", "java_import")
+load("@rules_komodo//kotlin:jvm.bzl", "kt_jvm_binary", "kt_jvm_library", "kt_jvm_test")
+load("@rules_komodo//kotlin:toolchain.bzl", "define_komodo_kt_toolchain")
+load("@rules_kotlin//kotlin:jvm.bzl", upstream_library = "kt_jvm_library")
+
+# Standard upstream rules and the replacement load path share the same toolchain.
+define_komodo_kt_toolchain(
+    name = "komodo_kotlin",
+    compatibility_fallback = True,
+    java_runtime = "@local_jdk//:jdk",
+    jvm_target = "17",
+)
+
+kt_jvm_library(
+    name = "greeting",
+    srcs = ["Greeting.kt"],
+    resources = ["message.txt"],
+)
+
+upstream_library(
+    name = "application",
+    srcs = ["Main.kt"],
+    deps = [":greeting"],
+)
+
+kt_jvm_binary(
+    name = "run",
+    main_class = "MainKt",
+    runtime_deps = [":application"],
+)
+
+# TestRunner includes JUnit for this small, self-contained example.
+java_import(
+    name = "junit",
+    jars = ["@bazel_tools//tools/jdk:TestRunner_deploy.jar"],
+)
+
+kt_jvm_test(
+    name = "test",
+    size = "small",
+    srcs = ["ExampleTest.kt"],
+    test_class = "ExampleTest",
+    deps = [":junit"],
+)
