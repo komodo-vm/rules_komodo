@@ -96,3 +96,38 @@ komodo_jvm_compile = rule(
     provides = [JavaInfo],
     doc = "Compiles a JVM jar consumable by Java rules, rules_elide, and rules_graalvm native_image.",
 )
+
+def _doc_impl(ctx):
+    tc = ctx.toolchains[_TOOLCHAIN]
+    if not tc.compiler:
+        fail("komodo_doc requires a toolchain compiler")
+    jdk = ctx.attr.java_runtime[java_common.JavaRuntimeInfo]
+    out = ctx.outputs.out
+    if out.extension not in ["html", "md", "txt", "jar"]:
+        fail("out must end in .html, .md, .txt, or .jar")
+    args = ctx.actions.args()
+    args.add("doc")
+    args.add(ctx.label.name)
+    args.add_all(ctx.files.srcs)
+    args.add("-o", out)
+    ctx.actions.run(
+        executable = tc.compiler,
+        arguments = [args],
+        inputs = depset(ctx.files.srcs, transitive = [jdk.files]),
+        tools = tc.files,
+        outputs = [out],
+        env = {"JAVA_HOME": jdk.java_home},
+        mnemonic = "KomodoDoc",
+        toolchain = _TOOLCHAIN,
+    )
+
+komodo_doc = rule(
+    implementation = _doc_impl,
+    attrs = {
+        "srcs": attr.label_list(allow_files = [".kt"], mandatory = True, allow_empty = False),
+        "out": attr.output(mandatory = True),
+        "java_runtime": attr.label(default = "@rules_java//toolchains:current_java_runtime", providers = [java_common.JavaRuntimeInfo], cfg = "exec"),
+    },
+    toolchains = [_TOOLCHAIN],
+    doc = "Generate Kotlin API documentation using komodoc doc.",
+)

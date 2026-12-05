@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 
 from python.runfiles import runfiles
@@ -35,10 +36,33 @@ def main():
     xml = os.environ.get("XML_OUTPUT_FILE")
     if xml:
         args += ["--junit-xml", str(Path(xml).absolute())]
+    if config["profile"] or config["coverage"]:
+        outputs = Path(os.environ["TEST_UNDECLARED_OUTPUTS_DIR"])
+    coverage = None
+    if config["profile"]:
+        args += ["--profile", str(outputs / "profile.json")]
+    if os.environ.get("COVERAGE_DIR"):
+        coverage = Path(os.environ["COVERAGE_DIR"]).absolute() / "komodo.dat"
+    elif config["coverage"]:
+        coverage = outputs / "coverage.lcov"
+    if coverage:
+        args += ["--lcov", str(coverage)]
     if config["classpath"]:
         args += ["--classpath", os.pathsep.join(locate(key) for key in config["classpath"])]
-    args += [locate(key) for key in config["sources"]]
+    sources = [locate(key) for key in config["sources"]]
+    args += sources
     env = dict(os.environ, JAVA_HOME=str(Path(locate(config["java"])).parent.parent))
+    if coverage:
+        status = subprocess.run(args, env=env).returncode
+        if status == 0 or coverage.exists():
+            # Bazel's source manifest and downstream LCOV viewers use execroot paths.
+            paths = dict(zip(sources, config["source_paths"]))
+            lines = coverage.read_text().splitlines()
+            for index, line in enumerate(lines):
+                if line.startswith("SF:") and line[3:] in paths:
+                    lines[index] = "SF:" + paths[line[3:]]
+            coverage.write_text("".join(line + "\n" for line in lines))
+        sys.exit(status if status >= 0 else 128 - status)
     # Replace the wrapper so Bazel owns timeout/signals and the actual exit code.
     os.execve(runtime, args, env)
 

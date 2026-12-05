@@ -76,12 +76,27 @@ one compiled test archive. `deps` accepts JavaInfo for runtime classpath jars.
 `substrate`; `power_assert` defaults to true. Test data is available through the
 Bazel runfiles workspace. The rule includes the full distribution and JDK.
 
-The wrapper handles directory and manifest runfiles, writes the runtime's JUnit
-report to `XML_OUTPUT_FILE`, and replaces itself with the runtime process so
-Bazel controls exit status, timeout, and cancellation. Standard Bazel test result
+The wrapper handles directory and manifest runfiles and directs the runtime's
+JUnit report to `XML_OUTPUT_FILE`. Bazel receives the runtime exit status. Standard Bazel test result
 caching applies. Credentials are not declared test inputs.
 
 The current runtime does not support individual-test filtering or sharding.
 `--test_filter`, extra `--test_arg` values, and `shard_count > 1` fail explicitly.
-Use separate test targets until the runtime supplies those interfaces. Coverage
-and profiling are not wired into this initial rule.
+Use separate test targets until the runtime supplies those interfaces.
+
+Run `bazel coverage --instrument_test_targets --combined_report=lcov //path:unit_tests` for merged line
+coverage. On a normal test run, set `coverage = True` or `profile = True` on
+`komodo_test` to retain `coverage.lcov` or the CPU trace `profile.json` in the
+target’s undeclared test outputs. With `--nozip_undeclared_test_outputs` these
+files are under `bazel-testlogs/path/unit_tests/test.outputs/`.
+
+## Documentation
+
+Load `komodo_doc` from `@rules_komodo//komodo:defs.bzl` and declare an output.
+The extension selects HTML, Markdown, plain text, or a documentation JAR.
+
+```starlark
+komodo_doc(name = "api", srcs = ["Example.kt"], out = "api.md")
+```
+
+Run `bazel build //path:api`. The optional `java_runtime` selects a declared JDK.

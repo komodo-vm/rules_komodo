@@ -32,9 +32,12 @@ def _impl(ctx):
         "runtime": _runfile(ctx, tc.executable),
         "java": _runfile(ctx, java[0]),
         "sources": [_runfile(ctx, f) for f in sources],
+        "source_paths": [f.path for f in sources],
         "classpath": [_runfile(ctx, f) for f in classpath.to_list()],
         "frontend": ctx.attr.frontend,
         "power_assert": ctx.attr.power_assert,
+        "profile": ctx.attr.profile,
+        "coverage": ctx.attr.coverage,
     }))
     executable = ctx.actions.declare_file(ctx.label.name + ".sh")
     lib = "bazel_tools/tools/bash/runfiles/runfiles.bash"
@@ -60,6 +63,7 @@ exec "$(rlocation %s)" "$(rlocation %s)" "$@"
         runfiles = runfiles.merge(target[DefaultInfo].default_runfiles)
     return [
         DefaultInfo(executable = executable, runfiles = runfiles),
+        coverage_common.instrumented_files_info(ctx, source_attributes = ["srcs"], extensions = ["kt"]),
         KomodoSourceInfo(
             srcs = depset([f for f in sources if f.extension == "kt"]),
             transitive_srcs = depset([f for f in sources if f.extension == "kt"]),
@@ -80,7 +84,13 @@ komodo_test = rule(
         "data": attr.label_list(allow_files = True, doc = "Test data available in the Bazel runfiles workspace."),
         "java_runtime": attr.label(default = "@rules_java//toolchains:current_java_runtime", providers = [java_common.JavaRuntimeInfo], cfg = "exec"),
         "frontend": attr.string(default = "", values = ["", "k2", "substrate"]),
+        "profile": attr.bool(doc = "Write the CPU trace to test outputs."),
+        "coverage": attr.bool(doc = "Write an LCOV report to test outputs."),
         "power_assert": attr.bool(default = True),
+        "_lcov_merger": attr.label(
+            cfg = "exec",
+            default = configuration_field(fragment = "coverage", name = "output_generator"),
+        ),
         "_driver": attr.label(default = "//komodo/private:test_driver", executable = True, cfg = "exec"),
         "_runfiles": attr.label(default = "@rules_shell//shell/runfiles"),
     },

@@ -1,8 +1,7 @@
 # rules_komodo
 
 Bazel rules for pinned Komodo binary distributions. Requires Bazel 8 or 9 and
-Bzlmod. Distribution URLs, checksums, and access credentials are supplied
-separately. This repository contains neither Komodo binaries nor credentials.
+Bzlmod. The default release is Komodo 0.2.1 for Linux x86-64. Configure download credentials separately. This repository contains neither Komodo binaries nor credentials.
 
 The API provides:
 
@@ -16,14 +15,13 @@ The API provides:
 - `komodo_jvm_library` for JVM libraries that compose with `rules_elide` and
   `rules_graalvm` through standard Java providers.
 - Source formatting, checking, and lint aspects, plus `komodo_test` with native
-  execution and JUnit reports. See [source tools and tests](docs/quality-tools.md).
+  execution, JUnit XML, CPU profiling, and LCOV coverage.
+  Generate API documentation with `komodo_doc`. See [source tools and tests](docs/quality-tools.md).
 
 ## Install
 
-The [hello sample](examples/hello/README.md) is a runnable consumer with release
-metadata supplied separately. Its `komodo.release` declaration takes a version,
-per-platform SHA-256 pins, and optional URL overrides for local archives or
-alternate endpoints. The lower-level setup below supports custom packaging.
+The [hello sample](examples/hello/README.md) uses the built-in archive pin. Configure the
+[Cloud credential helper](docs/authentication.md) for licensed downloads.
 
 Until this ruleset has a published release, use a local checkout:
 
@@ -36,23 +34,14 @@ bazel_dep(name = "rules_komodo", version = "0.1.0")
 local_path_override(module_name = "rules_komodo", path = "../rules_komodo")
 
 komodo = use_extension("@rules_komodo//komodo:extensions.bzl", "komodo")
-komodo.toolchain(
-    name = "komodo_linux",
-    version = "REPLACE_WITH_DISTRIBUTION_VERSION",
-    platform = "linux_x86_64",
-    urls = ["https://downloads.example.invalid/komodo.tar.gz"],
-    sha256 = "REPLACE_WITH_64_HEX_DIGEST",
-    strip_prefix = "REPLACE_WITH_ARCHIVE_PREFIX",
-    executable = "komodo",
-    compiler = "komodoc",  # Optional; needed by komodo_jvm_library.
-)
-use_repo(komodo, "komodo_linux")
-register_toolchains("@komodo_linux//:toolchain")
+komodo.release()
+use_repo(komodo, "komodo_linux_x86_64")
+register_toolchains("@komodo_linux_x86_64//:toolchain")
 ```
 
-Replace the illustrative metadata with values provided for your distribution.
-No default version or checksum is built in. Configure one lower-level tag per
-execution platform and register each toolchain. The extension understands
+For a different release, supply `version` and per-platform `sha256` pins.
+Use the lower-level `komodo.toolchain` tag for custom packaging.
+The extension understands
 `linux_x86_64`, `linux_aarch64`, `macos_x86_64`, and `macos_aarch64`; this is not a
 promise that distributions exist for every platform. Toolchain selection follows
 the execution platform, including remote workers, rather than the client OS or

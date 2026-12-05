@@ -1,5 +1,5 @@
 load("@rules_java//java:defs.bzl", "java_binary", "java_import")
-load("@rules_komodo//komodo:defs.bzl", "komodo_sources", "komodo_test")
+load("@rules_komodo//komodo:defs.bzl", "komodo_doc", "komodo_sources", "komodo_test")
 load("@rules_komodo//komodo:jvm.bzl", "komodo_jvm_library")
 
 java_import(
@@ -30,5 +30,14 @@ komodo_test(
     name = "hello_test",
     size = "small",
     srcs = ["HelloTest.kt"],
+    coverage = True,
+    java_runtime = "@local_jdk//:jdk",
+    profile = True,
+)
+
+komodo_doc(
+    name = "docs",
+    srcs = ["Hello.kt"],
+    out = "hello.md",
     java_runtime = "@local_jdk//:jdk",
 )

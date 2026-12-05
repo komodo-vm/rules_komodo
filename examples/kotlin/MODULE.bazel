@@ -8,8 +8,11 @@ local_path_override(
 
 bazel_dep(name = "rules_java", version = "9.9.0")
 
-# Private release metadata is supplied by the user, never committed.
-include("//:release.local.MODULE.bazel")
+komodo = use_extension("@rules_komodo//komodo:extensions.bzl", "komodo")
+komodo.release(name = "sample")
+use_repo(komodo, "sample_linux_x86_64", "sample_linux_x86_64_artifact")
+
+register_toolchains("@sample_linux_x86_64//:toolchain")
 
 java = use_extension("@rules_java//java:extensions.bzl", "toolchains")
 use_repo(java, "local_jdk")

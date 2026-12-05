@@ -9,13 +9,19 @@ _ARCHIVE_PLATFORMS = {
     "macos_aarch64": "macos-arm64",
 }
 
+_DEFAULT_VERSION = "0.2.1"
+_RELEASE_HASHES = {
+    "0.2.1": {"linux_x86_64": "7b696bd1baaec3d8749941ca93a3b6f93a51e3eeb91bbc5f1359515defde0c2d"},
+}
+
 def _release_toolchains(release):
-    if not release.sha256:
+    hashes = release.sha256 or _RELEASE_HASHES.get(release.version)
+    if not hashes:
         fail("release.sha256 must pin at least one platform")
-    if any([platform not in release.sha256 for platform in release.urls]):
+    if any([platform not in hashes for platform in release.urls]):
         fail("every release URL override must have a matching SHA-256 pin")
     result = []
-    for platform, digest in release.sha256.items():
+    for platform, digest in hashes.items():
         if platform not in _ARCHIVE_PLATFORMS:
             fail("unsupported release platform: " + platform)
         result.append(struct(
@@ -70,15 +76,15 @@ komodo = module_extension(
         "release": tag_class(
             attrs = {
                 "name": attr.string(default = "komodo", doc = "Prefix for <name>_<platform> repositories."),
-                "version": attr.string(mandatory = True, doc = "Release version supplied by the distributor."),
-                "sha256": attr.string_dict(mandatory = True, doc = "Platform to SHA-256 pins; only pinned platforms are declared."),
+                "version": attr.string(default = _DEFAULT_VERSION, doc = "Pinned release version."),
+                "sha256": attr.string_dict(doc = "Optional replacement platform pins. Unknown releases require explicit pins."),
                 "urls": attr.string_dict(doc = "Optional platform to URL overrides, including file:/// archives."),
                 "strip_prefix": attr.string(default = "komodo-{version}-{archive_platform}", doc = "Archive root template; may be empty."),
                 "executable": attr.string(default = "komodo"),
                 "compiler": attr.string(default = "komodoc"),
                 "auth_patterns": attr.string_dict(doc = "Authorization templates, never credentials."),
             },
-            doc = "Declares a release with explicit per-platform hashes and optional URL overrides.",
+            doc = "Declares a release with pinned per-platform hashes and optional URL overrides.",
         ),
         "toolchain": tag_class(
             attrs = dict(DISTRIBUTION_ATTRS, **{
