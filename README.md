@@ -23,15 +23,19 @@ The API provides:
 The [hello sample](examples/hello/README.md) uses the built-in archive pin. Configure the
 [Cloud credential helper](docs/authentication.md) for licensed downloads.
 
-Until this ruleset has a published release, use a local checkout:
-
-```sh
-git clone https://github.com/komodo-vm/rules_komodo.git
-```
+Add the following to your root `MODULE.bazel` to use the
+[rules_komodo v0.1.0 GitHub release](https://github.com/komodo-vm/rules_komodo/releases/tag/v0.1.0).
+The archive pin verifies the Bazel rules. The `komodo.release()` declaration
+selects the separately licensed Komodo 0.2.1 runtime.
 
 ```starlark
 bazel_dep(name = "rules_komodo", version = "0.1.0")
-local_path_override(module_name = "rules_komodo", path = "../rules_komodo")
+archive_override(
+    module_name = "rules_komodo",
+    integrity = "sha256-+X4P2MfG0txYXtM+P6RJEL7C3Cb8Aj75rKz1SA+hkZM=",
+    strip_prefix = "rules_komodo-0.1.0",
+    urls = ["https://github.com/komodo-vm/rules_komodo/archive/refs/tags/v0.1.0.tar.gz"],
+)
 
 komodo = use_extension("@rules_komodo//komodo:extensions.bzl", "komodo")
 komodo.release()
