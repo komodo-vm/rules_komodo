@@ -23,9 +23,18 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
+      - name: Create release reader token
+        id: release-reader
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: 5571439 # elide-studio
+          private-key: ${{ secrets.ELIDE_STUDIO_PRIVATE_KEY }}
+          owner: elide-dev
+          repositories: komodo
+          permission-contents: read
       - name: Fetch licensed archive
         env:
-          GH_TOKEN: ${{ secrets.KOMODO_RELEASE_READ_TOKEN }}
+          GH_TOKEN: ${{ steps.release-reader.outputs.token }}
         run: |
           gh release download v0.2.1 --repo elide-dev/komodo \
             --pattern komodo-0.2.1-linux-amd64.tar.gz --dir "$RUNNER_TEMP"

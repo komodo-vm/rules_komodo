@@ -12,7 +12,7 @@ platform selection. JVM changes must preserve transitive Java providers.
 Before publishing a release:
 
 - Run the checks on both supported Bazel majors.
-- Run `tests/release_test.sh` with a licensed Cloud session or set `KOMODO_RELEASE_ARCHIVE` to the absolute path of the pinned archive. The tag and manual release-test workflow requires a `KOMODO_RELEASE_READ_TOKEN` secret with read access to the distributor’s release assets. This exercises documentation, formatting, lint, checking, JUnit, profiling and LCOV through the hello sample.
+- Run `tests/release_test.sh` with a licensed Cloud session or set `KOMODO_RELEASE_ARCHIVE` to the absolute path of the pinned archive. The tag and manual release-test workflow uses the organization’s `ELIDE_STUDIO_PRIVATE_KEY` Actions secret to mint a short-lived token with read access to the distributor’s release repository. This exercises documentation, formatting, lint, checking, JUnit, profiling and LCOV through the hello sample.
 - Verify a real authorized distribution, including JVM compilation with the
   declared JDK and integration with the selected native-image consumer.
 - Review every tracked file for private product information or credentials.
