@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/komodo-vm/rules_komodo/compare/v0.1.0...v0.2.0) (2026-12-11)
+
+
+### Features
+
+* default to Komodo 0.3.0 ([5877557](https://github.com/komodo-vm/rules_komodo/commit/587755712a6e1474ea91c4b0de5fdb71b0f20762))
+
 ## 0.1.0 (2026-12-05)
 
 
