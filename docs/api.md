@@ -16,9 +16,9 @@ optionally overrides individual platforms with HTTPS or absolute file URLs.
 Only pinned platforms are declared. Repositories are named `<name>_<platform>`
 and `<name>_<platform>_artifact`, with the same lazy toolchain selection as below.
 The default endpoint is the Cloud artifact GET API and requires the configured
-credential helper. With no arguments, `komodo.release()` selects 0.2.1. The
-[Linux x86-64 archive](https://api.elide.cloud/v1/bundles/files/komodo/0.2.1/linux_x86_64)
-has SHA-256 `7b696bd1baaec3d8749941ca93a3b6f93a51e3eeb91bbc5f1359515defde0c2d`.
+credential helper. With no arguments, `komodo.release()` selects 0.3.0. The
+[Linux x86-64 archive](https://api.elide.cloud/v1/bundles/files/komodo/0.3.0/linux_x86_64)
+has SHA-256 `ea117c7a83e862cac37550c390e6135cd0802db1de475768fc10b4e65ec44895`.
 An explicit nonempty `sha256` map replaces the built-in platform pins.
 
 Optional `strip_prefix` is a template accepting `{version}`, `{platform}`, and

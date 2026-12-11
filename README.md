@@ -1,7 +1,8 @@
 # rules_komodo
 
 Bazel rules for pinned Komodo binary distributions. Requires Bazel 8 or 9 and
-Bzlmod. The default release is Komodo 0.2.1 for Linux x86-64. Configure download credentials separately. This repository contains neither Komodo binaries nor credentials.
+Bzlmod. This checkout defaults to Komodo 0.3.0 for Linux x86-64. Configure
+download credentials separately.
 
 The API provides:
 
@@ -25,8 +26,8 @@ The [hello sample](examples/hello/README.md) uses the built-in archive pin. Conf
 
 Add the following to your root `MODULE.bazel` to use the
 [rules_komodo v0.1.0 GitHub release](https://github.com/komodo-vm/rules_komodo/releases/tag/v0.1.0).
-The archive pin verifies the Bazel rules. The `komodo.release()` declaration
-selects the separately licensed Komodo 0.2.1 runtime.
+The archive pin verifies the Bazel rules. Pass the runtime version and checksum
+explicitly because rules_komodo v0.1.0 defaults to Komodo 0.2.1.
 
 ```starlark
 bazel_dep(name = "rules_komodo", version = "0.1.0")
@@ -38,7 +39,10 @@ archive_override(
 )
 
 komodo = use_extension("@rules_komodo//komodo:extensions.bzl", "komodo")
-komodo.release()
+komodo.release(
+    version = "0.3.0",
+    sha256 = {"linux_x86_64": "ea117c7a83e862cac37550c390e6135cd0802db1de475768fc10b4e65ec44895"},
+)
 use_repo(komodo, "komodo_linux_x86_64")
 register_toolchains("@komodo_linux_x86_64//:toolchain")
 ```

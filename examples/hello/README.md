@@ -3,7 +3,9 @@
 This independent Bazel workspace compiles and runs a small program using the
 rules in the checkout. It currently selects a Linux x86-64 distribution.
 
-1. Configure the [Cloud credential helper](../../docs/authentication.md) for the default Linux x86-64 release, or set a local archive URL on `komodo.release`.
+1. Configure the [Cloud credential helper](../../docs/authentication.md) for Komodo 0.3.0 on Linux x86-64. To use a downloaded release archive, add
+   `urls = {"linux_x86_64": "file:///absolute/path/komodo-0.3.0-linux-amd64.tar.gz"}`
+   to the existing `komodo.release(...)` in `MODULE.bazel`. Both paths use the built-in checksum.
 2. Set `JAVA_HOME` to a compatible JDK (tested with JDK 25).
 3. Run from this directory:
 

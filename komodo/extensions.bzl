@@ -9,8 +9,9 @@ _ARCHIVE_PLATFORMS = {
     "macos_aarch64": "macos-arm64",
 }
 
-_DEFAULT_VERSION = "0.2.1"
+_DEFAULT_VERSION = "0.3.0"
 _RELEASE_HASHES = {
+    "0.3.0": {"linux_x86_64": "ea117c7a83e862cac37550c390e6135cd0802db1de475768fc10b4e65ec44895"},
     "0.2.1": {"linux_x86_64": "7b696bd1baaec3d8749941ca93a3b6f93a51e3eeb91bbc5f1359515defde0c2d"},
 }
 
